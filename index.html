@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Card System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .card-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 150px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .bingo-card {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin: 0 auto 30px;
+            max-width: 500px;
+            background-color: #2c3e50;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .bingo-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 15px 0;
+            background-color: #3498db;
+            color: white;
+            border-radius: 5px;
+            font-size: 1.2em;
+        }
+        
+        .bingo-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .bingo-cell.free {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .bingo-cell.marked {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .bingo-cell.marked::after {
+            content: "✓";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            opacity: 0.7;
+        }
+        
+        .bingo-cell:hover:not(.free) {
+            background-color: #ecf0f1;
+        }
+        
+        .marked-numbers {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .marked-numbers h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .marked-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .marked-number {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .remove-number {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        
+        .remove-number:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .bingo-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s;
+        }
+        
+        .bingo-message {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 80%;
+            animation: zoomIn 0.5s;
+            position: relative;
+        }
+        
+        .bingo-message h2 {
+            font-size: 3em;
+            color: #e74c3c;
+            margin: 0 0 20px;
+        }
+        
+        .bingo-message p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .winning-combination {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .winning-cell {
+            background-color: #f39c12;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .close-animation {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes confetti {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            opacity: 0.7;
+            z-index: 1001;
+            animation: confetti 3s linear forwards;
+        }
+        
+        @media (max-width: 600px) {
+            .bingo-card {
+                max-width: 100%;
+            }
+            
+            .bingo-cell {
+                font-size: 1em;
+            }
+            
+            .bingo-message h2 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bingo Card System</h1>
+        
+        <p class="instructions">Click on numbers to mark them. Click again to unmark. Free space is automatically marked.</p>
+        
+        <div class="card-controls">
+            <input type="number" id="cardCode" min="1" max="10000" placeholder="Enter code (1-10000)">
+            <button id="generateCard">Generate Card</button>
+            <button id="resetCard">Reset Card</button>
+        </div>
+        
+        <div class="bingo-card" id="bingoCard">
+            <!-- BINGO headers -->
+            <div class="bingo-header">B</div>
+            <div class="bingo-header">I</div>
+            <div class="bingo-header">N</div>
+            <div class="bingo-header">G</div>
+            <div class="bingo-header">O</div>
+            
+            <!-- Cells will be generated by JavaScript -->
+        </div>
+        
+        <div class="marked-numbers">
+            <h3>Marked Numbers</h3>
+            <div class="marked-list" id="markedList">
+                <!-- Marked numbers will appear here -->
+            </div>
+        </div>
+        
+        <div class="bingo-animation" id="bingoAnimation">
+            <div class="bingo-message">
+                <button class="close-animation" id="closeBingo">×</button>
+                <h2>BINGO!</h2>
+                <p>Congratulations! You've completed a winning pattern!</p>
+                <div class="winning-combination" id="winningCombination">
+                    <!-- Winning combination will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bingo card generator with 10,000 unique combinations
+        class BingoCardGenerator {
+            constructor() {
+                this.totalCombinations = 10000;
+                this.columnRanges = {
+                    'B': { min: 1, max: 15 },
+                    'I': { min: 16, max: 30 },
+                    'N': { min: 31, max: 45 },
+                    'G': { min: 46, max: 60 },
+                    'O': { min: 61, max: 75 }
+                };
+                this.columns = ['B', 'I', 'N', 'G', 'O'];
+            }
+            
+            // Generate a unique card based on the code (1-10000)
+            generateCard(code) {
+                // Validate code
+                if (code < 1 || code > this.totalCombinations || !Number.isInteger(code)) {
+                    throw new Error('Code must be an integer between 1 and 10000');
+                }
+                
+                // Use a simple seeded random number generator
+                const seed = code;
+                const random = this.seededRandom(seed);
+                
+                const card = {};
+                
+                // Generate numbers for each column
+                for (const column of this.columns) {
+                    const range = this.columnRanges[column];
+                    const numbers = [];
+                    
+                    // Generate 5 unique numbers for this column
+                    while (numbers.length < 5) {
+                        const num = Math.floor(random() * (range.max - range.min + 1)) + range.min;
+                        if (!numbers.includes(num)) {
+                            numbers.push(num);
+                        }
+                    }
+                    
+                    card[column] = numbers;
+                }
+                
+                // Mark the center cell as FREE
+                card['N'][2] = 'FREE';
+                
+                return card;
+            }
+            
+            // Simple seeded random number generator
+            seededRandom(seed) {
+                return function() {
+                    seed = (seed * 9301 + 49297) % 233280;
+                    return seed / 233280;
+                };
+            }
+        }
+        
+        // Bingo game manager
+        class BingoGame {
+            constructor() {
+                this.generator = new BingoCardGenerator();
+                this.currentCard = null;
+                this.markedNumbers = new Set();
+                this.markedCells = new Set();
+                this.bingoAnimation = document.getElementById('bingoAnimation');
+                this.winningCombinationElement = document.getElementById('winningCombination');
+                this.closeBingoButton = document.getElementById('closeBingo');
+                
+                this.initializeEventListeners();
+            }
+            
+            initializeEventListeners() {
+                // Generate card button
+                document.getElementById('generateCard').addEventListener('click', () => {
+                    const code = parseInt(document.getElementById('cardCode').value);
+                    if (code && code >= 1 && code <= 10000) {
+                        this.generateCard(code);
+                    } else {
+                        alert('Please enter a valid code between 1 and 10000');
+                    }
+                });
+                
+                // Reset card button
+                document.getElementById('resetCard').addEventListener('click', () => {
+                    if (this.currentCard) {
+                        this.resetCard();
+                    }
+                });
+                
+                // Close bingo animation
+                this.closeBingoButton.addEventListener('click', () => {
+                    this.bingoAnimation.style.display = 'none';
+                    this.stopConfetti();
+                });
+                
+                // Close animation when clicking outside
+                this.bingoAnimation.addEventListener('click', (e) => {
+                    if (e.target === this.bingoAnimation) {
+                        this.bingoAnimation.style.display = 'none';
+                        this.stopConfetti();
+                    }
+                });
+            }
+            
+            generateCard(code) {
+                try {
+                    this.currentCard = this.generator.generateCard(code);
+                    this.renderCard();
+                    this.resetCard();
+                } catch (error) {
+                    alert(error.message);
+                }
+            }
+            
+            renderCard() {
+                const cardElement = document.getElementById('bingoCard');
+                
+                // Clear existing cells (keep headers)
+                while (cardElement.children.length > 5) {
+                    cardElement.removeChild(cardElement.lastChild);
+                }
+                
+                // Create cells for each number
+                for (let row = 0; row < 5; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        const column = this.generator.columns[col];
+                        const value = this.currentCard[column][row];
+                        
+                        const cell = document.createElement('div');
+                        cell.className = 'bingo-cell';
+                        cell.textContent = value;
+                        cell.dataset.column = column;
+                        cell.dataset.row = row;
+                        
+                        if (value === 'FREE') {
+                            cell.classList.add('free');
+                            cell.classList.add('marked');
+                            this.markedCells.add(`${column}-${row}`);
+                        } else {
+                            cell.addEventListener('click', () => this.toggleCell(cell));
+                        }
+                        
+                        cardElement.appendChild(cell);
+                    }
+                }
+            }
+            
+            toggleCell(cell) {
+                const cellId = `${cell.dataset.column}-${cell.dataset.row}`;
+                const number = cell.textContent;
+                
+                if (cell.classList.contains('marked')) {
+                    // Unmark the cell
+                    cell.classList.remove('marked');
+                    this.markedNumbers.delete(number);
+                    this.markedCells.delete(cellId);
+                } else {
+                    // Mark the cell
+                    cell.classList.add('marked');
+                    this.markedNumbers.add(number);
+                    this.markedCells.add(cellId);
+                }
+                
+                this.updateMarkedNumbersList();
+                this.checkForBingo();
+            }
+            
+            updateMarkedNumbersList() {
+                const markedList = document.getElementById('markedList');
+                markedList.innerHTML = '';
+                
+                this.markedNumbers.forEach(number => {
+                    const numberElement = document.createElement('div');
+                    numberElement.className = 'marked-number';
+                    numberElement.innerHTML = `
+                        ${number}
+                        <button class="remove-number" data-number="${number}">×</button>
+                    `;
+                    markedList.appendChild(numberElement);
+                    
+                    // Add event listener to remove button
+                    const removeButton = numberElement.querySelector('.remove-number');
+                    removeButton.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.unmarkNumber(number);
+                    });
+                });
+            }
+            
+            unmarkNumber(number) {
+                // Find the cell with this number and unmark it
+                document.querySelectorAll('.bingo-cell').forEach(cell => {
+                    if (cell.textContent === number.toString() && cell.classList.contains('marked')) {
+                        this.toggleCell(cell);
+                    }
+                });
+            }
+            
+            checkForBingo() {
+                const winningCombinations = this.getWinningCombinations();
+                
+                for (const combination of winningCombinations) {
+                    if (this.isCombinationComplete(combination)) {
+                        this.showBingoAnimation(combination);
+                        return;
+                    }
+                }
+            }
+            
+            getWinningCombinations() {
+                const combinations = [];
+                
+                // Rows
+                for (let row = 0; row < 5; row++) {
+                    const combination = [];
+                    for (let col = 0; col < 5; col++) {
+                        combination.push(`${this.generator.columns[col]}-${row}`);
+                    }
+                    combinations.push(combination);
+                }
+                
+                // Columns
+                for (let col = 0; col < 5; col++) {
+                    const combination = [];
+                    for (let row = 0; row < 5; row++) {
+                        combination.push(`${this.generator.columns[col]}-${row}`);
+                    }
+                    combinations.push(combination);
+                }
+                
+                // Diagonals
+                const diag1 = [];
+                const diag2 = [];
+                for (let i = 0; i < 5; i++) {
+                    diag1.push(`${this.generator.columns[i]}-${i}`);
+                    diag2.push(`${this.generator.columns[i]}-${4-i}`);
+                }
+                combinations.push(diag1, diag2);
+                
+                // Four corners
+                combinations.push([
+                    'B-0', 'B-4', 'O-0', 'O-4'
+                ]);
+                
+                return combinations;
+            }
+            
+            isCombinationComplete(combination) {
+                // For a combination to be complete, all cells must be marked or FREE
+                for (const cellId of combination) {
+                    // The center cell (N-2) is always FREE, so it counts as marked
+                    if (cellId === 'N-2') continue;
+                    
+                    if (!this.markedCells.has(cellId)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            
+            showBingoAnimation(winningCombination) {
+                this.winningCombinationElement.innerHTML = '';
+                
+                winningCombination.forEach(cellId => {
+                    if (cellId === 'N-2') return; // Skip FREE space in display
+                    
+                    const [column, row] = cellId.split('-');
+                    const value = this.currentCard[column][row];
+                    
+                    const cellElement = document.createElement('div');
+                    cellElement.className = 'winning-cell';
+                    cellElement.textContent = `${column}${value}`;
+                    this.winningCombinationElement.appendChild(cellElement);
+                });
+                
+                this.bingoAnimation.style.display = 'flex';
+                this.createConfetti();
+                
+                // Auto-close after 8 seconds
+                setTimeout(() => {
+                    this.bingoAnimation.style.display = 'none';
+                    this.stopConfetti();
+                }, 8000);
+            }
+            
+            createConfetti() {
+                this.confettiInterval = setInterval(() => {
+                    const colors = ['#e74c3c', '#3498db', '#f39c12', '#2ecc71', '#9b59b6'];
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    document.body.appendChild(confetti);
+                    
+                    // Remove confetti after animation
+                    setTimeout(() => {
+                        if (confetti.parentNode) {
+                            confetti.parentNode.removeChild(confetti);
+                        }
+                    }, 3000);
+                }, 100);
+            }
+            
+            stopConfetti() {
+                if (this.confettiInterval) {
+                    clearInterval(this.confettiInterval);
+                }
+                
+                // Remove all confetti elements
+                document.querySelectorAll('.confetti').forEach(confetti => {
+                    if (confetti.parentNode) {
+                        confetti.parentNode.removeChild(confetti);
+                    }
+                });
+            }
+            
+            resetCard() {
+                this.markedNumbers.clear();
+                this.markedCells.clear();
+                this.updateMarkedNumbersList();
+                
+                // Remove marked class from all cells except FREE
+                document.querySelectorAll('.bingo-cell').forEach(cell => {
+                    if (!cell.classList.contains('free')) {
+                        cell.classList.remove('marked');
+                    } else {
+                        // Re-add FREE to marked cells
+                        this.markedCells.add(`${cell.dataset.column}-${cell.dataset.row}`);
+                    }
+                });
+                
+                // Hide bingo animation if visible
+                this.bingoAnimation.style.display = 'none';
+                this.stopConfetti();
+            }
+        }
+        
+        // Initialize the game when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const game = new BingoGame();
+            
+            // Generate a random card on initial load
+            const randomCode = Math.floor(Math.random() * 10000) + 1;
+            document.getElementById('cardCode').value = randomCode;
+            game.generateCard(randomCode);
+        });
+    </script>
+</body>
+</html>
